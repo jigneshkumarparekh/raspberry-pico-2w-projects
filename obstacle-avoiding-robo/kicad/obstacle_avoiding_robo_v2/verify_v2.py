@@ -102,7 +102,7 @@ if __name__ == '__main__':
     assert drill_points==set(HOLES.values()),drill_points
     pth=(HERE/'review_outputs/drill'/f'{NAME}-PTH.drl').read_text()
     assert 'FileFunction,Plated' in pth and 'C3.200' not in pth
-    assert 'T2C1.200' in pth
+    assert 'T3C1.200' in pth
     slots=re.findall(r'^X([-\d.]+)Y([-\d.]+)G85X([-\d.]+)Y([-\d.]+)$',pth,re.M)
     assert len(slots)==3, slots
     for (x1,y1,x2,y2),x in zip(slots,[46.3,51,55.7]):
@@ -124,8 +124,7 @@ if __name__ == '__main__':
             'bench_tests':'NOT PERFORMED',
             'power_topology':'No D1; VBAT_SW directly joins Pico VSYS and motor VM',
             'usb_programming':'Unplug battery; USB energizes VM even with SW1 OFF; disconnect motors',
-            'release_blockers':['SW1 DC motor-load validation and current-qualified routing pending',
-                               'Unrouted board; ground pours and current-qualified routing pending',
+            'release_blockers':['SW1 DC motor-load validation and current-qualified routing review pending',
                                'Sensor depth/mating height and chassis fit require physical verification',
                                'Separate battery-only and USB-only power, thermal and firmware tests not performed']}
     (HERE/'reports/verification.json').write_text(json.dumps(report,indent=2)+'\n')

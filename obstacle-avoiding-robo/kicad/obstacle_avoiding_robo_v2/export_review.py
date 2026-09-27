@@ -52,8 +52,11 @@ if __name__ == '__main__':
         print_board = str(Path(temp)/'assembly.kicad_pcb')
         p.SaveBoard(print_board,b)
         run(['pcb','export','pdf','--mode-single','--scale','1',
-             '-l','F.Cu,F.Silkscreen,Dwgs.User,Edge.Cuts,F.CrtYd','--exclude-value','--black-and-white',
+             '-l','F.Fab,F.Silkscreen,Dwgs.User,Edge.Cuts,F.CrtYd','--sketch-pads-on-fab-layers','--exclude-value','--black-and-white',
              '--bg-color','#ffffff','-o',str(OUT/'assembly-1to1.pdf'),print_board])
+        run(['pcb','export','pdf','--mode-multipage','--scale','1',
+             '-l','F.Cu,B.Cu','--cl','Edge.Cuts','--bg-color','#ffffff',
+             '-o',str(OUT/'copper-review.pdf'),print_board])
     run(['pcb','render','--width','1400','--height','1100','--side','top','--rotate','30,0,0',
          '--background','opaque','-o',str(OUT/'carrier-3d.png'),PCB])
     print('Review exports refreshed. This is NOT a fabrication release.')

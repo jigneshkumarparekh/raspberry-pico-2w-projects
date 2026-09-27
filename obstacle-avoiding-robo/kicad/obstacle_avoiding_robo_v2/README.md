@@ -152,9 +152,9 @@ Before fabrication:
    fit. Print `assembly-1to1.pdf` at **100% / actual size** and measure the 80 × 65 mm
    outline and central hole offsets of 40 and 32.5 mm. The user checked the
    previous layout; the revised switch and central mount need a new fit check.
-4. Finish routing; size motor and battery paths from the measured current and
-   manufacturing stackup. Keep them short, separate signal paths from motor
-   current returns, add/fill ground zones, and preserve all keepouts.
+4. Review the routed motor, battery and signal paths against the measured
+   current and manufacturing stackup. Keep motor paths short, separate signal
+   paths from motor current returns, and preserve all keepouts.
 5. Run full ERC and DRC with schematic parity; require no unexplained findings,
    no missing footprints and zero unconnected pads. Re-export every artifact
    and rerun geometry, netlist, drill and v1-hash checks.
@@ -169,6 +169,7 @@ Run the following from this directory, using KiCad 10's bundled Python:
 
 ```sh
 /Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/3.9/bin/python3 build_v2.py
+/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/3.9/bin/python3 route_v2.py
 /Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/3.9/bin/python3 export_review.py
 /Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/3.9/bin/python3 verify_v2.py
 ```

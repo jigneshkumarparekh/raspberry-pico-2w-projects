@@ -1,7 +1,7 @@
 # REVIEW ONLY — DO NOT FABRICATE
 
-Regenerated from the unrouted v2 draft with K3-1391A-51 SW1 and one central
-mounting hole. Routing and ground planes are unfinished.
+Regenerated from the routed v2 prototype with K3-1391A-51 SW1 and one central
+mounting hole. DRC reports zero violations and zero unconnected items.
 
 NPTH output: one 3.2 mm hole at (40,32.5) mm. PTH output includes the switch's
 three 1.2 × 2.4 mm plated slots. Excellon Y coordinates use the opposite sign
@@ -14,4 +14,4 @@ support. The prior physical-fit report predates these changes.
 
 The 3D render omits the switch body, installed modules, screws and chassis.
 Use the 2D body envelope for the switch; a render cannot confirm assembled fit.
-No fabrication ZIP has been produced. Regenerate after routing and release checks.
+No fabrication ZIP has been produced. Regenerate after physical and bench release checks.

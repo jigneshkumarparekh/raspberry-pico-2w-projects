@@ -1,13 +1,13 @@
 # V2 check summary — NOT RELEASED
 
-KiCad 10.0.4, 2026-09-26. See the raw reports and export-log.json for tool results.
+KiCad 10.0.4, 2026-09-27. See the raw reports and export-log.json for tool results.
 
 | Check | Result |
 | --- | --- |
 | ERC | 0 errors, 0 warnings; no ignored checks |
 | Ordinary PCB layout rules | 0 violations |
-| PCB connectivity | 29 unconnected items — unrouted design, release blocked |
-| Schematic/PCB parity | 0 mismatches; SW1 present |
+| PCB connectivity | 0 unconnected items |
+| Schematic/PCB parity | 0 mismatches |
 | Board outline | 80 × 65 mm; internal antenna aperture 14 × 10 mm |
 | Mounting | One 3.2 mm NPTH at (40;32.5) mm; 8 mm clearance area |
 | Drill exports | One NPTH hit verified; three plated switch slots in PTH file |
@@ -21,8 +21,8 @@ KiCad 10.0.4, 2026-09-26. See the raw reports and export-log.json for tool resul
 | Sensor depth and chassis fit | NOT physically verified |
 | Power/motor/sensor bench tests | NOT performed |
 
-SW1 K3-1391A-51 and its footprint are implemented. DC load validation,
-routing and ground fills remain pending. The central mounting hole and switch
+SW1 K3-1391A-51 and its footprint are implemented. DC load validation remains
+pending. Routing and ground fills are present; the central mounting hole and switch
 need a new physical fit check; the prior user fit report predates these changes.
 The switch body has a 2D envelope but no 3D model. Slider direction requires
 a continuity check; silkscreen labels the ON/OFF contact pairs.
@@ -36,5 +36,5 @@ Programming procedure: physically unplug the battery before USB connection.
 USB energizes motor VM even with SW1 OFF; disconnect motors for programming.
 No simultaneous USB/battery operation is supported by this revised design.
 
-No inherited exclusions are used. The intentionally unfinished connectivity
-findings are documented blockers, not waived checks.
+No inherited exclusions are used. Remaining release blockers are physical and
+electrical validation items, not waived KiCad findings.
