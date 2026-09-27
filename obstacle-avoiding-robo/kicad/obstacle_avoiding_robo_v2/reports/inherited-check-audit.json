@@ -1,0 +1,21 @@
+{
+  "board": {
+    "original_exclusions": [],
+    "original_ignored_checks": [
+      "footprint_filters_mismatch",
+      "footprint_type_mismatch",
+      "missing_courtyard",
+      "track_not_centered_on_via",
+      "tuning_profile_track_geometries"
+    ]
+  },
+  "erc": {
+    "original_exclusions": [],
+    "original_ignored_checks": [
+      "footprint_filter",
+      "four_way_junction",
+      "simulation_model_issue",
+      "single_global_label"
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+References,Quantity,Description,Manufacturer_or_part,Footprint_or_connection,Status
+J1 J2,2,1x20 female socket 2.54mm pitch,MPN to match installed Pico headers,V2:PinSocket_1x20_P2.54mm_Vertical,Preserved 17.78mm paired-row spacing; mating height to verify
+J3 J4,2,1x08 female socket 2.54mm pitch,MPN to match existing driver headers,V2:PinSocket_1x08_P2.54mm_Vertical,Preserved 15.24mm paired-row spacing
+J5 J6 J7,3,1x02 male header 2.54mm pitch,Existing connector type,V2:PinHeader_1x02_P2.54mm_Vertical,Motor and battery current rating still to verify
+J8,1,1x04 vertical female socket 2.54mm pitch,MPN with suitable insertion depth for Adafruit 4007,V2:PinSocket_1x04_P2.54mm_Vertical,Orientation selected; exact socket height and mating fit to verify
+SW1,1,Latching SPDT through-hole slide switch,Korean Hroparts K3-1391A-51 / C92655,V2:SW_Hroparts_K3-1391A-51,Implemented; 5A at 120VAC only; DC load and physical terminal fit validation pending
+H1,1,3.2mm unplated board hole,PCB fabrication feature,V2:MountingHole_3.2mm_M3,Center (40;32.5) mm; 8mm screw clearance both sides
+MODULE_PICO,1,Raspberry Pi Pico 2 W,Existing Pico 2 W,J1/J2,Unchanged hardware; USB rear
+MODULE_DRIVER,1,TB6612FNG breakout,SparkFun ROB-14450,J3/J4,User confirmed SparkFun board; nominal pin spacing checked against manufacturer CAD
+MODULE_SENSOR,1,Ultrasonic module,Adafruit 4007 RCWL-1601,J8,User-confirmed; Pico 3V3 supply
+MOTORS,2,TT geared DC motor 3-6V 1:48,AEDIKO Amazon ASIN B09N6NXP4H,J5/J6,User-confirmed listing; 150mA +/-10% no-load; stall current not specified
+BATTERY,1,3xAA series holder with existing cells,Existing hardware,J7,Positive to SW1; negative common ground
+MOUNTING_SET,1,M3 screw and standoff set,TBD length/material,H1,8mm diameter reservation; chassis anti-rotation and support required

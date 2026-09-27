@@ -1,0 +1,49 @@
+{
+  "status": "DRAFT - NOT RELEASED",
+  "fixed_invariants": "PASS",
+  "v1_files_unchanged": 26,
+  "board_dimensions_mm": [
+    80,
+    65
+  ],
+  "holes": [
+    {
+      "reference": "H1",
+      "center_mm": [
+        40,
+        32.5
+      ],
+      "drill_mm": 3.2,
+      "plated": false,
+      "clearance_diameter_mm": 8
+    }
+  ],
+  "mounting_center_mm": [
+    40,
+    32.5
+  ],
+  "paired_socket_spacing_mm": {
+    "Pico": 17.78,
+    "TB6612FNG": 15.24
+  },
+  "power_topology_and_firmware_gpio_map": "PASS",
+  "sensor": "Adafruit 4007 RCWL-1601 on Pico 3V3, forward-facing vertical socket",
+  "schematic_pcb_pad_nets": "PASS for every populated footprint",
+  "drc": {
+    "violations": {},
+    "unconnected_items": {
+      "unconnected_items": 29
+    },
+    "schematic_parity": {}
+  },
+  "physical_fit": "Prior user fit report predates switch and central-hole changes; recheck required",
+  "bench_tests": "NOT PERFORMED",
+  "power_topology": "No D1; VBAT_SW directly joins Pico VSYS and motor VM",
+  "usb_programming": "Unplug battery; USB energizes VM even with SW1 OFF; disconnect motors",
+  "release_blockers": [
+    "SW1 DC motor-load validation and current-qualified routing pending",
+    "Unrouted board; ground pours and current-qualified routing pending",
+    "Sensor depth/mating height and chassis fit require physical verification",
+    "Separate battery-only and USB-only power, thermal and firmware tests not performed"
+  ]
+}
