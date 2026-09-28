@@ -27,7 +27,7 @@ if __name__ == "__main__":
     # Remove labels from the earlier placement export and this script so the
     # operation is repeatable and the final marks do not overlap.
     remove = {"PIN 1", "PIN 40", "BAT +", "BAT+", "GND", "P1", "P20", "P21", "P40",
-              "1", "8", "MOTOR L 1", "MOTOR L 2", "MOTOR R 1", "MOTOR R 2",
+              "1", "8", "J3-1", "J3-8", "J4-1", "J4-8", "MOTOR L 1", "MOTOR L 2", "MOTOR R 1", "MOTOR R 2",
               "H-BRIDGE OUTPUTS: NO FIXED + / GND", "PWMA", "VM"}
     for item in list(board.GetDrawings()):
         if isinstance(item, p.PCB_TEXT) and item.GetText() in remove:
@@ -37,16 +37,16 @@ if __name__ == "__main__":
     j6.Reference().SetPosition(v(72.0, 42.0))
 
     # Pico socket endpoints: J2 pin 1/20 and J1 pin 21/40.
-    add_text(board, "P1", 7.0, 14.87)
-    add_text(board, "P20", 6.5, 63.13)
-    add_text(board, "P21", 35.8, 63.13)
-    add_text(board, "P40", 35.8, 14.87)
+    add_text(board, "P20", 6.5, 14.87)
+    add_text(board, "P1", 7.0, 63.13)
+    add_text(board, "P21", 35.8, 14.87)
+    add_text(board, "P40", 35.8, 63.13)
 
     # Both paired TB6612FNG sockets, with their first and last pins identified.
-    add_text(board, "1", 72.0, 37.78)
-    add_text(board, "8", 72.0, 20.0)
-    add_text(board, "1", 45.6, 37.78)
-    add_text(board, "8", 45.6, 20.0)
+    add_text(board, "J3-1", 72.0, 37.78)
+    add_text(board, "J3-8", 72.0, 20.0)
+    add_text(board, "J4-1", 43.0, 37.78)
+    add_text(board, "J4-8", 43.0, 20.0)
 
     # Motor connector pins are H-bridge outputs, not fixed supply rails.
     add_text(board, "L1", 70.0, 24.8)
