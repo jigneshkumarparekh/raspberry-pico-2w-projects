@@ -28,7 +28,8 @@ if __name__ == "__main__":
     # operation is repeatable and the final marks do not overlap.
     remove = {"PIN 1", "PIN 40", "BAT +", "BAT+", "GND", "P1", "P20", "P21", "P40",
               "1", "8", "J3-1", "J3-8", "J4-1", "J4-8", "MOTOR L 1", "MOTOR L 2", "MOTOR R 1", "MOTOR R 2",
-              "H-BRIDGE OUTPUTS: NO FIXED + / GND", "PWMA", "VM"}
+              "H-BRIDGE OUTPUTS: NO FIXED + / GND", "PICO USB / REAR END", "PICO FRONT END",
+              "PWMA", "VM"}
     for item in list(board.GetDrawings()):
         if isinstance(item, p.PCB_TEXT) and item.GetText() in remove:
             board.Delete(item)
@@ -41,6 +42,8 @@ if __name__ == "__main__":
     add_text(board, "P1", 7.0, 63.13)
     add_text(board, "P21", 35.8, 14.87)
     add_text(board, "P40", 35.8, 63.13)
+    add_text(board, "PICO FRONT END", 21.5, 11.0)
+    add_text(board, "PICO USB / REAR END", 21.5, 64.2)
 
     # Both paired TB6612FNG sockets, with their first and last pins identified.
     add_text(board, "J3-1", 72.0, 37.78)
