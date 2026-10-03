@@ -331,7 +331,7 @@
 		(descr "Through hole straight pin header, 1x02, 2.54mm pitch, single row")
 		(tags "Through hole pin header THT 1x02 2.54mm single row")
 		(property "Reference" "J6"
-			(at -4 6 0)
+			(at 0 4.5 0)
 			(layer "F.SilkS")
 			(uuid "1c23bb8b-1177-4a39-9d7b-9ef85ec8ff68")
 			(effects
@@ -2951,10 +2951,10 @@
 		(layer "Edge.Cuts")
 		(uuid "bdc70801-806f-4273-a402-585270e842a8")
 	)
-	(gr_text "P20"
-		(at 6.5 14.87 0)
+	(gr_text "P21"
+		(at 9.5 14.87 0)
 		(layer "F.SilkS")
-		(uuid "fc8703ed-4fba-40fa-b76a-3a3d247f6f4a")
+		(uuid "0abc485e-c366-41c8-a483-be61dc1bee9c")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -2962,21 +2962,10 @@
 			)
 		)
 	)
-	(gr_text "P1"
-		(at 7 63.13 0)
+	(gr_text "P40"
+		(at 9.5 63.13 0)
 		(layer "F.SilkS")
-		(uuid "2b2328ca-90e7-4f23-85f4-2f764854489d")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
-			)
-		)
-	)
-	(gr_text "PICO FRONT END"
-		(at 21.5 11 0)
-		(layer "F.SilkS")
-		(uuid "e8165f1f-20f5-4383-aeec-31a6f2081a5e")
+		(uuid "7c65dab0-1207-4b04-958d-eb7ffa5c747a")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -2995,10 +2984,10 @@
 			)
 		)
 	)
-	(gr_text "PICO USB / REAR END"
+	(gr_text "Pico 2W USB end"
 		(at 21.5 64.2 0)
 		(layer "F.SilkS")
-		(uuid "1d264a19-07b7-40dd-bfd7-32c1f0a61436")
+		(uuid "22f4febc-190c-429f-b058-b96e25f45cf7")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -3006,10 +2995,10 @@
 			)
 		)
 	)
-	(gr_text "P21"
-		(at 35.8 14.87 0)
+	(gr_text "P20"
+		(at 33.5 14.87 0)
 		(layer "F.SilkS")
-		(uuid "6e3afebf-e0e1-4faa-9ddb-0141ba2c0cab")
+		(uuid "3a5fadf2-a34b-40ae-b5e8-9a4045e0cc2c")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -3017,10 +3006,10 @@
 			)
 		)
 	)
-	(gr_text "P40"
-		(at 35.8 63.13 0)
+	(gr_text "P1"
+		(at 33.5 63.13 0)
 		(layer "F.SilkS")
-		(uuid "1e07bb64-7c12-4af8-91dd-79c456117e40")
+		(uuid "4fb5a144-5d07-43b0-b77b-2006bb96e9d0")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -3061,28 +3050,6 @@
 			)
 		)
 	)
-	(gr_text "J4-8"
-		(at 43 20 0)
-		(layer "F.SilkS")
-		(uuid "4d7b3c43-d506-4ffd-8e0f-5df9c4be1beb")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
-			)
-		)
-	)
-	(gr_text "J4-1"
-		(at 43 37.78 0)
-		(layer "F.SilkS")
-		(uuid "e08a538a-5d71-4daf-a401-792b97b398cb")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
-			)
-		)
-	)
 	(gr_text "3V3"
 		(at 45 1.6 0)
 		(layer "F.SilkS")
@@ -3094,10 +3061,32 @@
 			)
 		)
 	)
-	(gr_text "V2 DRAFT - NOT FOR FABRICATION"
+	(gr_text "V2 PROTOTYPE"
 		(at 45 48 0)
 		(layer "F.SilkS")
 		(uuid "786be770-bbb5-447d-8bf9-49cf07fb365f")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(gr_text "8 GND"
+		(at 47.2 20 0)
+		(layer "F.SilkS")
+		(uuid "9522f6e9-c688-4ea3-bfc6-91e82727bb04")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(gr_text "1 PWMA"
+		(at 47.2 37.78 0)
+		(layer "F.SilkS")
+		(uuid "7e9bd333-7136-4057-abce-ef6a0b432ed8")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -3149,10 +3138,10 @@
 			)
 		)
 	)
-	(gr_text "MOTOR A/B"
-		(at 69.5 43 0)
+	(gr_text "8 GND"
+		(at 70.9 20 0)
 		(layer "F.SilkS")
-		(uuid "0750db3e-e4ef-464e-92d8-4c6fe15279fc")
+		(uuid "ea9c2b2d-fc24-4c71-847f-43a007ca62fa")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -3160,65 +3149,10 @@
 			)
 		)
 	)
-	(gr_text "L1"
-		(at 70 24.8 0)
+	(gr_text "1 VM"
+		(at 70.9 37.78 0)
 		(layer "F.SilkS")
-		(uuid "ca219c6a-70ed-4e02-91ae-3ffd4201cb27")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
-			)
-		)
-	)
-	(gr_text "L2"
-		(at 70 29.8 0)
-		(layer "F.SilkS")
-		(uuid "178ba5c0-55f1-4436-a639-0b9604e92931")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
-			)
-		)
-	)
-	(gr_text "R1"
-		(at 70 34.8 0)
-		(layer "F.SilkS")
-		(uuid "783fae30-f807-4f6a-a71b-66670be1aa36")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
-			)
-		)
-	)
-	(gr_text "R2"
-		(at 70 39.8 0)
-		(layer "F.SilkS")
-		(uuid "71f2bc96-033d-4b90-a61a-f9ddfb4b01e3")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
-			)
-		)
-	)
-	(gr_text "J3-8"
-		(at 72 20 0)
-		(layer "F.SilkS")
-		(uuid "3ddf0c75-4637-483e-8ee6-c001b136a955")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
-			)
-		)
-	)
-	(gr_text "J3-1"
-		(at 72 37.78 0)
-		(layer "F.SilkS")
-		(uuid "e8e1021d-8545-422d-8f5e-ca74a6ce4bfd")
+		(uuid "62b0a917-751f-4927-be0b-a39a9d478cf2")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -3241,6 +3175,17 @@
 		(at 75 33.5 0)
 		(layer "F.SilkS")
 		(uuid "05c3e4cd-0271-4f63-8b57-2b516ee490ed")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(gr_text "MOTOR A/B"
+		(at 75 42 0)
+		(layer "F.SilkS")
+		(uuid "0750db3e-e4ef-464e-92d8-4c6fe15279fc")
 		(effects
 			(font
 				(size 0.8 0.8)

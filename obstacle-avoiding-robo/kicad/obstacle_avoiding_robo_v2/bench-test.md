@@ -1,15 +1,16 @@
-# Physical and bench verification — NOT PERFORMED
+# Physical fit confirmed; electrical bench verification pending
 
-Do not populate or power the current unrouted review draft. Complete the design
-release steps in README.md first. This document records work to perform on the
-finished board; it contains no claimed measurement results.
+The user confirmed updated physical fit on 2026-10-02. Detailed dimensional
+measurements were not supplied, so the individual checks below remain unrecorded.
+The PCB is routed and passes ERC/DRC. This document records electrical tests to
+perform on the prototype; it contains no claimed electrical measurement results.
 
 | Check | Record | Result |
 | --- | --- | --- |
 | Actual motors and battery | MPN if available; cell chemistry; fresh-pack voltage | NOT MEASURED |
 | Each motor startup/stall | Voltage, current peak/duration, test method | NOT MEASURED |
 | Simultaneous start/reversal | Combined current, VM minimum, VSYS minimum, resets | NOT MEASURED |
-| Current-rated switch | MPN, DC rating and margin, terminal map, ON/OFF direction | NOT SELECTED |
+| Current-rated switch | K3-1391A-51 selected; DC rating, margin and ON/OFF direction | VALIDATION PENDING |
 | Print scale and holes | 80x65 outline; one 3.2mm NPTH at (40;32.5); chassis anti-rotation support | NOT PHYSICALLY CHECKED |
 | Mechanical stack | Screw head, standoff diameter/height, lead-tail clearance | NOT CHECKED |
 | Module fit | Socket spacing, polarity, seating, retained module overhangs | NOT CHECKED |

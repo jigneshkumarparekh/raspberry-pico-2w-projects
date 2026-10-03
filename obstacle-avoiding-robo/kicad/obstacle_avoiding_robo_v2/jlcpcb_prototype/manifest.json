@@ -1,0 +1,40 @@
+{
+  "purpose": "SW1-only prototype quotation and assembly review",
+  "generated_at_utc": "2026-10-03T20:38:49.109128+00:00",
+  "source_sha256": {
+    "obstacle_avoiding_robo_v2.kicad_pcb": "aef16f7f4b03f88830e7fec48f3b51900225e54ad8047b2faece23709d01a61f",
+    "obstacle_avoiding_robo_v2.kicad_sch": "56a709785bb54493aad0a87bb328eda461a4a125536632445f0c63657326b232",
+    "obstacle_avoiding_robo_v2.kicad_pro": "3f1d2980299e07686c3d6bb18047144a4038cf8657496b2f8900b4f7a25ef091"
+  },
+  "erc_errors": 0,
+  "erc_warnings": 0,
+  "drc_violations": 0,
+  "unconnected_items": 0,
+  "schematic_parity_issues": 0,
+  "assembled_designators": [
+    "SW1"
+  ],
+  "placement_mm": {
+    "x": 51.0,
+    "y": -59.0,
+    "side": "Top",
+    "rotation_degrees": 0
+  },
+  "physical_fit": "User confirmed updated physical fit on 2026-10-02",
+  "vendor_preview_and_stock": "Not verified in a submitted JLCPCB quote",
+  "order_submitted": false,
+  "files_sha256": {
+    ".DS_Store": "1c35734961f086ddf648a817cf29aba3ae69e7b870feb1c556f106885d74f1c0",
+    "BOM_SW1.csv": "497f7888bf97e804904f3bfd8f52434829593e5c32b875005d697f1341004ddb",
+    "C92655-datasheet.pdf": "1dd48ec6d4b88fd5087963f484d5e0abffe3a665793136e4af6bb635d20455ce",
+    "CPL_SW1.csv": "e63f14b0d385faf08f9e36e522a06aa133ffe2f6931e7d88b5dfc02cf0a45b30",
+    "README.md": "7e17f1bfb31cfb9f4ef87958bc5ec95b41503cfc2410d02e11e78e28f0f55323",
+    "SW1-orientation.svg": "f36e1bbe3550b8fc3e99423df904bfbf4ea9d067bcf2b19ee1a6dc11bb762c45",
+    "assembly-1to1.pdf": "f1b5be152b26c09b18bc5fd957b17958038490a293d0c337f99246e7015694d9",
+    "copper-review.pdf": "3c8f320abd8665bb805c56a1655d2330e5d573ef442753d062ca7d26f8eae292",
+    "drc.json": "feba991268f98fa093b02294299369d2a6ad76c92c8e9a0537f91c92417ce482",
+    "erc.rpt": "8ae6e0b8deed3da64285089860df3f773f61a8222c933dc462399b0a85db2fd1",
+    "obstacle_avoiding_robo_v2-gerbers.zip": "b0c90c02d421be89d2c25134daab0e7413df209113e480a7ae9d245d9fc98708",
+    "verification.json": "f695a6e7b368197b6fe596f33c4e2ffa1f4f9c13a51a024ad49641560d255985"
+  }
+}

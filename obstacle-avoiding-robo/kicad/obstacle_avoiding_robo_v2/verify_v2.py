@@ -64,6 +64,20 @@ if __name__ == '__main__':
         fa,fc=b.FindFootprintByReference(a),b.FindFootprintByReference(c)
         pa,pb=xy(fa.FindPadByNumber('1')),xy(fc.FindPadByNumber(str(count) if count==20 else '1'))
         near(abs(pa[0]-pb[0]),spacing); near(pa[1],pb[1])
+    # Physical pin numbering must agree with the wired socket orientation,
+    # not merely with another copy of the silkscreen coordinates.
+    labels={}
+    for item in b.GetDrawings():
+        if isinstance(item,p.PCB_TEXT): labels.setdefault(item.GetText(),[]).append(item)
+    for name,ref,n in [('P1','J1','1'),('P20','J1','20'),('P21','J2','1'),('P40','J2','20')]:
+        assert len(labels.get(name,[]))==1, name
+        mark=labels[name][0];pad=b.FindFootprintByReference(ref).FindPadByNumber(n)
+        near(xy(mark)[1],xy(pad)[1])
+        assert mark.GetLayer()==p.F_SilkS
+        assert (xy(mark)[0]>xy(pad)[0]) if ref=='J1' else (xy(mark)[0]<xy(pad)[0])
+    assert len(labels.get('Pico 2W USB end',[]))==1
+    assert xy(labels['Pico 2W USB end'][0])[1]>xy(labels['P1'][0])[1]
+    assert 'PICO FRONT END' not in labels
     sw=b.FindFootprintByReference('SW1')
     assert sw.GetFPIDAsString()=='V2:SW_Hroparts_K3-1391A-51'
     for n,x in [('1',46.3),('2',51),('3',55.7)]:
@@ -112,6 +126,7 @@ if __name__ == '__main__':
     summary={key:dict(collections.Counter(item['type'] for item in drc[key]))
              for key in ['violations','unconnected_items','schematic_parity']}
     assert not drc['violations'], summary
+    assert not drc['unconnected_items'], summary
     assert not drc['schematic_parity'], summary
     report={'status':'DRAFT - NOT RELEASED','fixed_invariants':'PASS',
             'v1_files_unchanged':len(after),'board_dimensions_mm':[80,65],
@@ -120,12 +135,11 @@ if __name__ == '__main__':
             'power_topology_and_firmware_gpio_map':'PASS',
             'sensor':'Adafruit 4007 RCWL-1601 on Pico 3V3, forward-facing vertical socket',
             'schematic_pcb_pad_nets':'PASS for every populated footprint',
-            'drc':summary,'physical_fit':'Prior user fit report predates switch and central-hole changes; recheck required',
+            'drc':summary,'physical_fit':'User confirmed updated physical fit on 2026-10-02; detailed measurements not recorded',
             'bench_tests':'NOT PERFORMED',
             'power_topology':'No D1; VBAT_SW directly joins Pico VSYS and motor VM',
             'usb_programming':'Unplug battery; USB energizes VM even with SW1 OFF; disconnect motors',
             'release_blockers':['SW1 DC motor-load validation and current-qualified routing review pending',
-                               'Sensor depth/mating height and chassis fit require physical verification',
                                'Separate battery-only and USB-only power, thermal and firmware tests not performed']}
     (HERE/'reports/verification.json').write_text(json.dumps(report,indent=2)+'\n')
     (HERE/'reports/v1-sha256-after.json').write_text(json.dumps(after,indent=2)+'\n')

@@ -34,13 +34,12 @@
     "unconnected_items": {},
     "schematic_parity": {}
   },
-  "physical_fit": "Prior user fit report predates switch and central-hole changes; recheck required",
+  "physical_fit": "User confirmed updated physical fit on 2026-10-02; detailed measurements not recorded",
   "bench_tests": "NOT PERFORMED",
   "power_topology": "No D1; VBAT_SW directly joins Pico VSYS and motor VM",
   "usb_programming": "Unplug battery; USB energizes VM even with SW1 OFF; disconnect motors",
   "release_blockers": [
     "SW1 DC motor-load validation and current-qualified routing review pending",
-    "Sensor depth/mating height and chassis fit require physical verification",
     "Separate battery-only and USB-only power, thermal and firmware tests not performed"
   ]
 }

@@ -1,16 +1,18 @@
-# V2 — unreleased placement and power-circuit draft
+# V2 — routed prototype for switch-only assembly review
 
 This independent KiCad 10 project implements the fixed mounting geometry,
 RCWL-1601 sensor placement, module relocation, and revised power schematic.
-**It is not ready to fabricate.** SW1 is selected as Korean Hroparts K3-1391A-51 (C92655);
+SW1 is selected as Korean Hroparts K3-1391A-51 (C92655);
 its local footprint and SPDT schematic are implemented. The installed
 TT motors' combined startup/stall current still requires validation. The PCB is
-intentionally unrouted. The supplied Gerbers and drills are fresh **review
-outputs**, not a manufacturing release.
+fully routed and passes ERC, DRC and connectivity checks. The
+[JLCPCB prototype package](jlcpcb_prototype/README.md) contains fresh Gerbers,
+drills and SW1-only assembly files for quotation and vendor preview. Electrical
+load qualification remains pending; this is not a qualified production release.
 
 The user confirmed Adafruit product 4007, low-voltage sensor operation,
 AEDIKO TT motors (Amazon ASIN B09N6NXP4H), the SparkFun driver board, and no known
-chassis clearance limit. On 2026-09-26 the user reported that physical fit looks
+chassis clearance limit. On 2026-10-02 the user confirmed that updated physical fit looks
 good. See `reports/motor-spec-review.md` for the motor listing and remaining
 current-data gap. “3V” sensor operation is
 implemented using the existing Pico **regulated 3.3 V** output. The unchanged
@@ -124,9 +126,10 @@ no DC rating is established. The user accepted evaluating this lower-cost
 part with the actual battery and motor load. This is a prototype selection,
 not a claim of manufacturer-qualified DC motor switching. See
 `reports/switch-selection.md` and `sources/C92655.pdf`.
-The board's retained 0.8 mm power/motor editor defaults are **not** a validated
-current capacity. Copper thickness, trace length, temperature rise, ground
-return constrictions, pad necks, connectors and vias remain to be sized.
+Routed widths are 2 mm for the main battery path, 1.2 mm for motor outputs,
+1 mm for the VSYS branch and 0.6 mm for 3V3, with short 0.3 mm socket escape
+sections. Ground returns use copper planes on both sides. These dimensions
+still require current and temperature validation with the actual motors.
 
 ## Check status and remaining work
 
@@ -135,12 +138,12 @@ restored as warnings; their original settings are recorded in
 `reports/inherited-check-audit.json`. Connector footprint filters were adapted
 to the local V2 library instead of suppressing mismatch warnings.
 
-The current draft has zero ordinary layout-rule violations, but **nonzero
-29 unconnected items**. Schematic/PCB parity passes. Unfinished connections are release blockers,
-not waivers. ERC can pass with a generic switch symbol and no footprint: ERC
-does not validate a switch's current rating or prove PCB connectivity.
+Fresh checks on 2026-10-02 show **zero ERC errors/warnings, zero DRC violations,
+zero unconnected items and zero schematic/PCB parity issues**. The switch
+footprint, plated slots and central NPTH are included. These checks do not
+validate switch current capacity or assembled electrical performance.
 
-Before fabrication:
+Prototype review and subsequent qualification:
 
 1. Obtain the actual motor part specification or measure startup/stall current
    at the highest intended fresh-pack voltage, including simultaneous startup
@@ -150,8 +153,8 @@ Before fabrication:
 3. Confirm sensor/socket depth and height, the central screw/standoff and chassis anti-rotation support, underside
    lead clearance, USB cable access, BOOTSEL access, antenna clearance and chassis
    fit. Print `assembly-1to1.pdf` at **100% / actual size** and measure the 80 × 65 mm
-   outline and central hole offsets of 40 and 32.5 mm. The user checked the
-   previous layout; the revised switch and central mount need a new fit check.
+   outline and central hole offsets of 40 and 32.5 mm. The user confirmed
+   updated physical fit on 2026-10-02; detailed measurements were not recorded.
 4. Review the routed motor, battery and signal paths against the measured
    current and manufacturing stackup. Keep motor paths short, separate signal
    paths from motor current returns, and preserve all keepouts.
@@ -161,7 +164,8 @@ Before fabrication:
 
 After assembly, record actual results in `bench-test.md`. None of the power,
 backfeed, sensor, motor, thermal or supply-stability bench tests has been run.
-Final manufacturing outputs and assembled mechanical approval remain pending.
+Prototype manufacturing files are packaged in `jlcpcb_prototype/`; JLCPCB's
+component orientation preview and quote remain to be reviewed before ordering.
 
 ## Reproduce the draft
 

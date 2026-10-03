@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="800" viewBox="0 0 1000 800">
+<rect width="1000" height="800" fill="white"/>
+<g font-family="Arial, sans-serif" fill="#18212a">
+<text x="45" y="40" font-size="25">SW1 factory assembly — TOP VIEW</text>
+<text x="45" y="68" font-size="17">K3-1391A-51 / C92655 only. J1–J8 remain unpopulated.</text>
+<g transform="translate(90,110) scale(7)">
+<rect width="80" height="65" fill="#f3f7f1" stroke="#253b25" stroke-width="0.3"/>
+<rect x="14.5" y="12.5" width="14" height="10" fill="white" stroke="#253b25" stroke-width="0.3"/>
+<circle cx="40" cy="32.5" r="4" fill="none" stroke="#999" stroke-width="0.2" stroke-dasharray="1 1"/>
+<circle cx="40" cy="32.5" r="1.6" fill="white" stroke="#253b25" stroke-width="0.2"/>
+<rect x="41.2" y="55.7" width="19.6" height="6.6" fill="#dbeafe" stroke="#2168ab" stroke-width="0.25"/>
+<g fill="#ffd978" stroke="#795500" stroke-width="0.2">
+<rect x="45.7" y="57.8" width="1.2" height="2.4" rx="0.6"/>
+<rect x="50.4" y="57.8" width="1.2" height="2.4" rx="0.6"/>
+<rect x="55.1" y="57.8" width="1.2" height="2.4" rx="0.6"/>
+</g>
+<g font-size="1.8" text-anchor="middle">
+<text x="40" y="-2">FRONT / SENSOR — 80 mm</text>
+<text x="51" y="54">SW1 — actuator on top</text>
+<text x="46.3" y="64">1</text><text x="51" y="64">2</text><text x="55.7" y="64">3</text>
+<text x="40" y="69">REAR — body long axis left–right</text>
+</g></g>
+<g font-size="17">
+<text x="685" y="185">Board: 80 × 65 mm</text>
+<text x="685" y="220">SW1 center:</text>
+<text x="685" y="245">51 mm from left</text>
+<text x="685" y="270">59 mm from top</text>
+<text x="685" y="315">CPL: X 51, Y −59 mm</text>
+<text x="685" y="340">Top, rotation 0°*</text>
+<text x="45" y="630">Pad 1 (left): switched output · Pad 2 (middle): battery + · Pad 3 (right): unused</text>
+<text x="45" y="660">Plated slots: 1.2 × 2.4 mm · pitch 4.70 mm · center mounting hole: 3.2 mm NPTH</text>
+<text x="45" y="705">*Check vendor-library rotation against this top view before approving assembly.</text>
+<text x="45" y="735">ON = pads 1–2 connected; OFF = pads 2–3. Slider direction requires continuity check.</text>
+<text x="45" y="775">Orientation reference; not a 1:1 print. Use assembly-1to1.pdf for physical fit.</text>
+</g></g></svg>

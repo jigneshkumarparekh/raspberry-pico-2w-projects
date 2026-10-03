@@ -21,6 +21,44 @@ def add_text(board, value, x, y, size=0.75):
     board.Add(text)
 
 
+def label_pico(board):
+    """Label physical Pico pins from their wired socket pads, top view."""
+    names = {"P1", "P20", "P21", "P40", "PIN 1", "PIN 40",
+             "PICO FRONT END", "PICO USB / REAR END", "Pico 2W USB end"}
+    for item in list(board.GetDrawings()):
+        if isinstance(item, p.PCB_TEXT) and item.GetText() in names:
+            board.Delete(item)
+    # J1 pads 1..20 are physical pins 1..20; J2 pads 1..20 are 21..40.
+    for name, ref, number, label_x in [
+        ("P1", "J1", "1", 33.5), ("P20", "J1", "20", 33.5),
+        ("P21", "J2", "1", 9.5), ("P40", "J2", "20", 9.5),
+    ]:
+        pad = board.FindFootprintByReference(ref).FindPadByNumber(number)
+        add_text(board, name, label_x, p.ToMM(pad.GetPosition().y))
+    add_text(board, "Pico 2W USB end", 21.5, 64.2)
+
+
+def label_driver(board):
+    """Mark socket ends with their signal names, verified against board nets."""
+    ends = [
+        ("J3", "1", "1 VM", 70.9, "/VBAT_SW"),
+        ("J3", "8", "8 GND", 70.9, "/GND"),
+        ("J4", "1", "1 PWMA", 47.2, "/GPIO15_PWMA"),
+        ("J4", "8", "8 GND", 47.2, "/GND"),
+    ]
+    names = {"J3-1", "J3-8", "J4-1", "J4-8", "1 VM", "8 GND", "1 PWMA"}
+    for item in list(board.GetDrawings()):
+        if isinstance(item, p.PCB_TEXT) and item.GetText() in names:
+            board.Delete(item)
+    for ref, number, label, x, net in ends:
+        pad = board.FindFootprintByReference(ref).FindPadByNumber(number)
+        assert pad.GetNetname() == net, (ref, number, pad.GetNetname())
+        add_text(board, label, x, p.ToMM(pad.GetPosition().y))
+    for item in board.GetDrawings():
+        if isinstance(item, p.PCB_TEXT) and item.GetText() == "V2 DRAFT - NOT FOR FABRICATION":
+            item.SetText("V2 PROTOTYPE")
+
+
 if __name__ == "__main__":
     board = p.LoadBoard(str(HERE / (NAME + ".kicad_pcb")))
 
@@ -29,34 +67,21 @@ if __name__ == "__main__":
     remove = {"PIN 1", "PIN 40", "BAT +", "BAT+", "GND", "P1", "P20", "P21", "P40",
               "1", "8", "J3-1", "J3-8", "J4-1", "J4-8", "MOTOR L 1", "MOTOR L 2", "MOTOR R 1", "MOTOR R 2",
               "H-BRIDGE OUTPUTS: NO FIXED + / GND", "PICO USB / REAR END", "PICO FRONT END",
-              "PWMA", "VM"}
+              "Pico 2W USB end", "PWMA", "VM", "L1", "L2", "R1", "R2", "MOTOR A/B"}
     for item in list(board.GetDrawings()):
         if isinstance(item, p.PCB_TEXT) and item.GetText() in remove:
             board.Delete(item)
     # Keep the J6 reference clear of the driver-side pin-1 marker.
     j6 = board.FindFootprintByReference("J6")
-    j6.Reference().SetPosition(v(72.0, 42.0))
+    j6.Reference().SetPosition(v(76.0, 40.5))
 
-    # Pico socket endpoints: J2 pin 1/20 and J1 pin 21/40.
-    add_text(board, "P20", 6.5, 14.87)
-    add_text(board, "P1", 7.0, 63.13)
-    add_text(board, "P21", 35.8, 14.87)
-    add_text(board, "P40", 35.8, 63.13)
-    add_text(board, "PICO FRONT END", 21.5, 11.0)
-    add_text(board, "PICO USB / REAR END", 21.5, 64.2)
+    label_pico(board)
 
     # Both paired TB6612FNG sockets, with their first and last pins identified.
-    add_text(board, "J3-1", 72.0, 37.78)
-    add_text(board, "J3-8", 72.0, 20.0)
-    add_text(board, "J4-1", 43.0, 37.78)
-    add_text(board, "J4-8", 43.0, 20.0)
+    label_driver(board)
 
     # Motor connector pins are H-bridge outputs, not fixed supply rails.
-    add_text(board, "L1", 70.0, 24.8)
-    add_text(board, "L2", 70.0, 29.8)
-    add_text(board, "R1", 70.0, 34.8)
-    add_text(board, "R2", 70.0, 39.8)
-    add_text(board, "MOTOR A/B", 69.5, 43.0)
+    add_text(board, "MOTOR A/B", 75.0, 42.0)
     add_text(board, "BAT+", 68.2, 54.5)
     add_text(board, "GND", 68.2, 62.0)
 

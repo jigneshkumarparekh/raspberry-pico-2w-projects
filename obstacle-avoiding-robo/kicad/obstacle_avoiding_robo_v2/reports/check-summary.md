@@ -1,6 +1,6 @@
 # V2 check summary — NOT RELEASED
 
-KiCad 10.0.4, 2026-09-27. See the raw reports and export-log.json for tool results.
+KiCad 10.0.4, 2026-10-03. See the raw reports and export-log.json for tool results.
 
 | Check | Result |
 | --- | --- |
@@ -18,12 +18,12 @@ KiCad 10.0.4, 2026-09-27. See the raw reports and export-log.json for tool resul
 | V1 preservation | All 26 file SHA-256 hashes unchanged, including original fabrication outputs |
 | 3D review | Carrier/socket/connector render regenerated; complete mounted assembly not modeled |
 | Print drawing | PDF inspected digitally at 1:1 scale; user reports physical fit looks good; detailed measurements not supplied |
-| Sensor depth and chassis fit | NOT physically verified |
+| Sensor depth and chassis fit | User confirmed updated physical fit on 2026-10-02; detailed measurements not supplied |
 | Power/motor/sensor bench tests | NOT performed |
 
 SW1 K3-1391A-51 and its footprint are implemented. DC load validation remains
-pending. Routing and ground fills are present; the central mounting hole and switch
-need a new physical fit check; the prior user fit report predates these changes.
+pending. Routing and ground fills are present; user confirmed updated physical
+fit on 2026-10-02. Nominal component pin spacing was rechecked on 2026-10-03.
 The switch body has a 2D envelope but no 3D model. Slider direction requires
 a continuity check; silkscreen labels the ON/OFF contact pairs.
 
