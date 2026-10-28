@@ -201,7 +201,7 @@ class HCSR04:
             return self.last_valid_cm
         return None
 
-    def distance_cm(self):
+    def distance_cm(self, fresh_only=False):
         # Trigger pulse
         self.trigger.low()
         sleep_us(200)
@@ -213,21 +213,26 @@ class HCSR04:
         start_wait = utime.ticks_us()
         while self.echo.value() == 0:
             if utime.ticks_diff(utime.ticks_us(), start_wait) > 30000:
-                return self._fallback_distance()
+                return None if fresh_only else self._fallback_distance()
 
         start = utime.ticks_us()
 
         # Wait for echo LOW
         while self.echo.value() == 1:
             if utime.ticks_diff(utime.ticks_us(), start) > 30000:
-                return self._fallback_distance()
+                return None if fresh_only else self._fallback_distance()
 
         end = utime.ticks_us()
 
         duration = utime.ticks_diff(end, start)
         distance = (duration * 0.0343) / 2
         if distance > 300:
-            return self._fallback_distance()
+            return None if fresh_only else self._fallback_distance()
+
+        # Peeks use only this echo's measurement; do not mix in the general
+        # rolling buffer or let the result become a fallback for later peeks.
+        if fresh_only:
+            return distance
         
         # Add to moving-average buffer
         self.reading_buffer.append(distance)
@@ -241,11 +246,11 @@ class HCSR04:
         return avg_distance
 
 
-def read_distance_avg(count, delay_ms):
+def read_distance_avg(count, delay_ms, fresh_only=False):
     """Collect up to 'count' valid distance readings, averaging them."""
     readings = []
     for _ in range(count):
-        dist = sensor.distance_cm()
+        dist = sensor.distance_cm(fresh_only=fresh_only)
         if dist is not None:
             readings.append(dist)
         utime.sleep_ms(delay_ms)
@@ -414,7 +419,7 @@ def peek(side):
         turn_right(PEEK_MS, PEEK_SPEED)
     
     utime.sleep_ms(PEEK_SETTLE_MS)
-    dist = read_distance_avg(PEEK_SAMPLES, LOOP_DELAY_MS)
+    dist = read_distance_avg(PEEK_SAMPLES, LOOP_DELAY_MS, fresh_only=True)
     
     # Recenter with mirrored turn
     if side == 'left':
@@ -422,8 +427,13 @@ def peek(side):
     else:
         turn_left(RECENTER_MS, PEEK_SPEED)
     
-    _log("peek", "side=%s dist=%.2fcm" % (side, dist if dist is not None else -1))
+    dist_text = "unknown" if dist is None else "%.2fcm" % dist
+    _log("peek", "side=%s fresh_dist=%s" % (side, dist_text))
     return dist
+
+
+def _format_peek_distance(distance):
+    return "unknown" if distance is None else "%.2fcm" % distance
 
 
 def decide_turn_side(turn_alternate):
@@ -433,28 +443,30 @@ def decide_turn_side(turn_alternate):
     
     left_blocked = left_cm is None or left_cm < THRESHOLD_CM
     right_blocked = right_cm is None or right_cm < THRESHOLD_CM
+    readings = "left=%s right=%s" % (
+        _format_peek_distance(left_cm), _format_peek_distance(right_cm))
     
     if left_blocked and right_blocked:
-        _log("decide_turn_side", "both blocked: left=%.2f right=%.2f" % (left_cm or -1, right_cm or -1))
+        _log("decide_turn_side", "%s decision=blocked reason=both blocked" % readings)
         return 'blocked'
     
     if left_blocked:
-        _log("decide_turn_side", "left blocked, choosing right: left=%.2f right=%.2f" % (left_cm or -1, right_cm or -1))
+        _log("decide_turn_side", "%s decision=right reason=left blocked" % readings)
         return 'right'
     if right_blocked:
-        _log("decide_turn_side", "right blocked, choosing left: left=%.2f right=%.2f" % (left_cm or -1, right_cm or -1))
+        _log("decide_turn_side", "%s decision=left reason=right blocked" % readings)
         return 'left'
     
     # Both clear, choose larger distance
     diff = abs(left_cm - right_cm)
     if diff > PEEK_TIE_EPS:
         chosen = 'left' if left_cm > right_cm else 'right'
-        _log("decide_turn_side", "clearer side: left=%.2f right=%.2f chosen=%s" % (left_cm, right_cm, chosen))
+        _log("decide_turn_side", "%s decision=%s reason=farther side (diff=%.2fcm)" % (readings, chosen, diff))
         return chosen
     else:
         # Tie, use turn_alternate
         chosen = 'left' if not turn_alternate else 'right'
-        _log("decide_turn_side", "tie (diff=%.2f < %d), using alternate: left=%.2f right=%.2f chosen=%s" % (diff, PEEK_TIE_EPS, left_cm, right_cm, chosen))
+        _log("decide_turn_side", "%s decision=%s reason=tie (diff=%.2fcm, alternate=%s)" % (readings, chosen, diff, turn_alternate))
         return chosen
 
 
