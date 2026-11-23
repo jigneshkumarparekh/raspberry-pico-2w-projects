@@ -26,6 +26,7 @@ ECHO_PIN = 17
 # behavior
 THRESHOLD_CM = 50
 CRUISE_SPEED = 60
+MIN_ADAPTIVE_SPEED = 35  # Keep the motors above the apparent low-speed stall point
 REVERSE_MS = 350
 LOOP_DELAY_MS = 60
 RAMP_TIME_MS = 200
@@ -57,6 +58,8 @@ CRUISE_HYSTERESIS_FACTOR = 0.8  # Only re-ramp when duty below 80% of cruise
 PEEK_MS = 220
 PEEK_SPEED = TURN_SPEED
 PEEK_SAMPLES = 3
+MIN_VALID_DISTANCE_SAMPLES = 2
+MAX_UNKNOWN_DISTANCE_ROUNDS = 3
 PEEK_SETTLE_MS = TURN_VALIDATION_PAUSE_MS
 RECENTER_MS = PEEK_MS
 PEEK_TIE_EPS = 5
@@ -68,7 +71,55 @@ def _log(tag, msg=""):
         ts = utime.ticks_ms()
     except Exception:
         ts = int(utime.time() * 1000)
-    print("[{}ms] {}: {}".format(ts, tag, msg))
+    line = "[{}ms] {}: {}".format(ts, tag, msg)
+    print(line)
+
+    # Keep a copy on the Pico so a battery-powered run can be inspected
+    # afterward without connecting USB while the battery is attached.
+    global debug_log_file, debug_log_last_flush
+    if debug_log_file is not None:
+        try:
+            debug_log_file.write(line + "\n")
+            if utime.ticks_diff(ts, debug_log_last_flush) >= 1000:
+                debug_log_file.flush()
+                debug_log_last_flush = ts
+        except Exception as exc:
+            print("debug log write failed: {}".format(exc))
+            try:
+                debug_log_file.close()
+            except Exception:
+                pass
+            debug_log_file = None
+
+
+debug_log_file = None
+debug_log_last_flush = 0
+
+
+def start_debug_log():
+    """Append this run to the log on the Pico filesystem."""
+    global debug_log_file, debug_log_last_flush
+    try:
+        debug_log_file = open("robo_debug.log", "a")
+        debug_log_last_flush = utime.ticks_ms()
+        debug_log_file.write("\n=== run start: {}ms ===\n".format(debug_log_last_flush))
+        debug_log_file.flush()
+        print("Debug log opened: robo_debug.log")
+    except Exception as exc:
+        debug_log_file = None
+        print("Could not open robo_debug.log: {}".format(exc))
+
+
+def close_debug_log():
+    """Flush and close the on-device log, if it was opened."""
+    global debug_log_file
+    if debug_log_file is not None:
+        try:
+            debug_log_file.flush()
+            debug_log_file.close()
+        except Exception as exc:
+            print("Could not close robo_debug.log cleanly: {}".format(exc))
+        debug_log_file = None
 
 
 class Motor:
@@ -191,6 +242,7 @@ class HCSR04:
         self.last_valid_cm = None  # Use when sensor returns None (with timeout)
         self.last_valid_time_ms = 0
         self.NONE_TIMEOUT_MS = 500  # Max age of last_valid before treating as unknown
+        self.last_read_reason = "not_read"
 
     def _fallback_distance(self):
         """Return last valid distance if recent, else None."""
@@ -213,6 +265,7 @@ class HCSR04:
         start_wait = utime.ticks_us()
         while self.echo.value() == 0:
             if utime.ticks_diff(utime.ticks_us(), start_wait) > 30000:
+                self.last_read_reason = "no_echo_rise_timeout"
                 return None if fresh_only else self._fallback_distance()
 
         start = utime.ticks_us()
@@ -220,6 +273,7 @@ class HCSR04:
         # Wait for echo LOW
         while self.echo.value() == 1:
             if utime.ticks_diff(utime.ticks_us(), start) > 30000:
+                self.last_read_reason = "echo_stuck_high_timeout"
                 return None if fresh_only else self._fallback_distance()
 
         end = utime.ticks_us()
@@ -227,7 +281,9 @@ class HCSR04:
         duration = utime.ticks_diff(end, start)
         distance = (duration * 0.0343) / 2
         if distance > 300:
+            self.last_read_reason = "out_of_range_over_300cm"
             return None if fresh_only else self._fallback_distance()
+        self.last_read_reason = "ok"
 
         # Peeks use only this echo's measurement; do not mix in the general
         # rolling buffer or let the result become a fallback for later peeks.
@@ -246,17 +302,29 @@ class HCSR04:
         return avg_distance
 
 
-def read_distance_avg(count, delay_ms, fresh_only=False):
-    """Collect up to 'count' valid distance readings, averaging them."""
+def read_distance_avg(count, delay_ms, fresh_only=True, min_valid=MIN_VALID_DISTANCE_SAMPLES):
+    """Return a median of fresh readings and log failure causes if insufficient."""
     readings = []
+    failure_counts = {}
     for _ in range(count):
         dist = sensor.distance_cm(fresh_only=fresh_only)
         if dist is not None:
             readings.append(dist)
+        else:
+            reason = sensor.last_read_reason
+            failure_counts[reason] = failure_counts.get(reason, 0) + 1
         utime.sleep_ms(delay_ms)
-    if readings:
-        return sum(readings) / len(readings)
-    return None
+    if len(readings) < min_valid:
+        failures = ",".join("%s:%d" % (reason, amount)
+                            for reason, amount in failure_counts.items())
+        _log("read_distance_avg", "insufficient readings valid=%d/%d required=%d failures=%s" % (
+            len(readings), count, min_valid, failures or "none"))
+        return None
+    readings.sort()
+    middle = len(readings) // 2
+    if len(readings) % 2:
+        return readings[middle]
+    return (readings[middle - 1] + readings[middle]) / 2
 
 
 # initialize
@@ -265,6 +333,7 @@ left = Motor(LEFT_PWM, LEFT_IN1, LEFT_IN2)
 right = Motor(RIGHT_PWM, RIGHT_IN1, RIGHT_IN2)
 sensor = HCSR04(TRIG_PIN, ECHO_PIN)
 led = Pin("LED", Pin.OUT)
+led.off()
 
 
 def blink_led(times=3, delay=0.5):
@@ -275,6 +344,7 @@ def blink_led(times=3, delay=0.5):
         sleep(delay)
         led.off()
         sleep(delay)
+    led.on()
     _log("blink_led", "finished")
 
 
@@ -316,7 +386,7 @@ def reverse(duration_ms, speed=None):
 def reverse_until_safe(speed=None):
     """
     Reverse until distance > THRESHOLD_CM or MAX_REVERSE_MS timeout.
-    Returns final distance (None if sensor timeout).
+    Returns True only after a fresh reading confirms the path is clear.
     """
     if speed is None:
         speed = REVERSE_SPEED
@@ -336,7 +406,10 @@ def reverse_until_safe(speed=None):
             _log("reverse_until_safe", "timeout after %dms" % elapsed)
             break
 
-        dist = sensor.distance_cm()
+        # Recovery decisions must not use distance_cm()'s cached fallback:
+        # a stale close reading can keep the car reversing until timeout, and
+        # a stale clear reading can falsely end the reverse.
+        dist = read_distance_avg(PEEK_SAMPLES, LOOP_DELAY_MS, fresh_only=True)
         if dist is not None:
             final_dist = dist
             _log("reverse_until_safe", "distance=%.2fcm" % dist)
@@ -349,7 +422,7 @@ def reverse_until_safe(speed=None):
     ramp_both(left, right, 0, DECEL_RAMP_MS)
     stop()
 
-    return final_dist
+    return final_dist is not None and final_dist > THRESHOLD_CM
 
 
 def ramp_both_stop(ramp_time_ms=DECEL_RAMP_MS):
@@ -397,7 +470,8 @@ def turn_with_validation(side='left', max_retries=2):
             turn_right(TURN_MS, TURN_SPEED)
         
         utime.sleep_ms(100)  # Brief pause for stable reading
-        dist = sensor.distance_cm()
+        # Validate against a new echo so the decision reflects the new heading.
+        dist = read_distance_avg(PEEK_SAMPLES, LOOP_DELAY_MS, fresh_only=True)
         
         if dist is not None and dist >= THRESHOLD_CM:
             _log("turn_with_validation", "%s turn successful: dist=%.2fcm" % (side, dist))
@@ -441,15 +515,26 @@ def decide_turn_side(turn_alternate):
     left_cm = peek('left')
     right_cm = peek('right')
     
-    left_blocked = left_cm is None or left_cm < THRESHOLD_CM
-    right_blocked = right_cm is None or right_cm < THRESHOLD_CM
+    left_blocked = left_cm is not None and left_cm < THRESHOLD_CM
+    right_blocked = right_cm is not None and right_cm < THRESHOLD_CM
     readings = "left=%s right=%s" % (
         _format_peek_distance(left_cm), _format_peek_distance(right_cm))
     
+    if left_cm is None and right_cm is None:
+        _log("decide_turn_side", "%s decision=unknown reason=no reliable fresh readings" % readings)
+        return 'unknown'
+
     if left_blocked and right_blocked:
         _log("decide_turn_side", "%s decision=blocked reason=both blocked" % readings)
         return 'blocked'
     
+    if left_cm is None:
+        _log("decide_turn_side", "%s decision=right reason=left unknown" % readings)
+        return 'right' if right_cm >= THRESHOLD_CM else 'unknown'
+    if right_cm is None:
+        _log("decide_turn_side", "%s decision=left reason=right unknown" % readings)
+        return 'left' if left_cm >= THRESHOLD_CM else 'unknown'
+
     if left_blocked:
         _log("decide_turn_side", "%s decision=right reason=left blocked" % readings)
         return 'right'
@@ -471,17 +556,31 @@ def decide_turn_side(turn_alternate):
 
 
 def simplified_run(total_ms=3000):
-    _log("simplified_run", "start total_ms=%s" % total_ms)
-    blink_led(times=3, delay=0.5)
-    start = utime.ticks_ms()
-    turn_alternate = False  # alternate turn_left / turn_right per obstacle
-    forward(CRUISE_SPEED, ramp=True)
     try:
+        start_debug_log()
+        _log("simplified_run", "start total_ms=%s; debug log file active" % total_ms)
+        blink_led(times=3, delay=0.5)
+        start = utime.ticks_ms()
+        turn_alternate = False  # alternate turn_left / turn_right per obstacle
+        forward(CRUISE_SPEED, ramp=True)
+        unknown_distance_rounds = 0
+
         while utime.ticks_diff(utime.ticks_ms(), start) < total_ms:
-            dist = sensor.distance_cm()
+            # Use only current echoes; never feed cached or pre-maneuver
+            # moving-average values into the driving decision.
+            dist = read_distance_avg(PEEK_SAMPLES, LOOP_DELAY_MS, fresh_only=True)
             if dist is None:
+                unknown_distance_rounds += 1
+                if unknown_distance_rounds == 1:
+                    ramp_both_stop(DECEL_RAMP_MS)
+                _log("simplified_run", "insufficient fresh distance readings (%d/%d)" % (
+                    unknown_distance_rounds, MAX_UNKNOWN_DISTANCE_ROUNDS))
+                if unknown_distance_rounds >= MAX_UNKNOWN_DISTANCE_ROUNDS:
+                    _log("simplified_run", "sensor readings unavailable; stopping safely")
+                    break
                 utime.sleep_ms(LOOP_DELAY_MS)
                 continue
+            unknown_distance_rounds = 0
             _log("simplified_run", "measured=%.2fcm" % dist)
 
             adaptive_threshold = THRESHOLD_CM * ADAPTIVE_THRESHOLD_MULT
@@ -491,14 +590,16 @@ def simplified_run(total_ms=3000):
                 t = distance_from_threshold / distance_range
                 speed_factor = _smoothstep(t)  # Gentler curve for gradual slowdown
                 adaptive_speed = int(CRUISE_SPEED * speed_factor)
-                adaptive_speed = max(20, min(CRUISE_SPEED, adaptive_speed))
+                adaptive_speed = max(MIN_ADAPTIVE_SPEED, min(CRUISE_SPEED, adaptive_speed))
                 _log("simplified_run", "adaptive slowdown: dist=%.2fcm speed=%d%%" % (dist, adaptive_speed))
                 forward(adaptive_speed, ramp=True)
             elif dist < THRESHOLD_CM:
                 _log("simplified_run", "obstacle detected %.2fcm — stop, reverse, peek-and-choose, resume" % dist)
                 ramp_both_stop(DECEL_RAMP_MS)
                 utime.sleep_ms(TURN_SETTLE_MS)
-                reverse_until_safe(REVERSE_SPEED)
+                reverse_clear = reverse_until_safe(REVERSE_SPEED)
+                if not reverse_clear:
+                    _log("simplified_run", "reverse did not confirm clear space; continuing only with fresh turn validation")
                 
                 choice = decide_turn_side(turn_alternate)
                 if choice in ['left', 'right']:
@@ -506,7 +607,21 @@ def simplified_run(total_ms=3000):
                     if not success:
                         _log("simplified_run", "chosen side failed, trying opposite")
                         opposite = 'left' if choice == 'right' else 'right'
-                        turn_with_validation(side=opposite, max_retries=1)
+                        success = turn_with_validation(side=opposite, max_retries=1)
+                    if not success:
+                        _log("simplified_run", "both turn directions failed; trying a bounded 180-degree escape")
+                        escape_side = 'left' if not turn_alternate else 'right'
+                        if escape_side == 'left':
+                            turn_left(ESCAPE_TURN_MS, TURN_SPEED)
+                        else:
+                            turn_right(ESCAPE_TURN_MS, TURN_SPEED)
+                        utime.sleep_ms(TURN_VALIDATION_PAUSE_MS)
+                        escape_dist = read_distance_avg(PEEK_SAMPLES, LOOP_DELAY_MS, fresh_only=True)
+                        success = escape_dist is not None and escape_dist >= THRESHOLD_CM
+                        _log("simplified_run", "180-degree escape %s" % ("confirmed" if success else "not confirmed"))
+                    if not success:
+                        _log("simplified_run", "recovery attempts exhausted; stopping run")
+                        break
                 elif choice == 'blocked':
                     _log("simplified_run", "both sides blocked, performing 180° escape")
                     escape_side = 'left' if not turn_alternate else 'right'
@@ -516,15 +631,29 @@ def simplified_run(total_ms=3000):
                         turn_right(ESCAPE_TURN_MS, TURN_SPEED)
                     # After escape, check once
                     utime.sleep_ms(TURN_VALIDATION_PAUSE_MS)
-                    post_escape_dist = sensor.distance_cm()
+                    post_escape_dist = read_distance_avg(PEEK_SAMPLES, LOOP_DELAY_MS, fresh_only=True)
                     if post_escape_dist is None or post_escape_dist < THRESHOLD_CM:
                         _log("simplified_run", "escape failed, reversing again")
-                        reverse_until_safe(REVERSE_SPEED)
+                        reverse_clear = reverse_until_safe(REVERSE_SPEED)
+                        if not reverse_clear:
+                            _log("simplified_run", "escape reverse did not confirm clear space")
                         # Retry with new peeks
                         choice = decide_turn_side(turn_alternate)
                         if choice in ['left', 'right']:
-                            turn_with_validation(side=choice, max_retries=2)
-                
+                            success = turn_with_validation(side=choice, max_retries=2)
+                            if not success:
+                                opposite = 'left' if choice == 'right' else 'right'
+                                success = turn_with_validation(side=opposite, max_retries=1)
+                            if not success:
+                                _log("simplified_run", "bounded escape recovery failed; stopping run for safety")
+                                break
+                        else:
+                            _log("simplified_run", "both sides remain blocked; stopping run for safety")
+                            break
+                else:
+                    _log("simplified_run", "side readings unknown; stopping without resuming forward")
+                    break
+
                 turn_alternate = not turn_alternate
                 forward(CRUISE_SPEED, ramp=True)
             elif dist >= adaptive_threshold:
@@ -539,7 +668,8 @@ def simplified_run(total_ms=3000):
         led.off()
         hbridge.disable()
         _log("simplified_run", "finished")
+        close_debug_log()
 
 
 if __name__ == "__main__":
-    simplified_run(total_ms=60000)
+    simplified_run(total_ms=120000)
