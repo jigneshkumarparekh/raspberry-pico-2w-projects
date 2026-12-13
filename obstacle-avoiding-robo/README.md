@@ -21,7 +21,8 @@ Here is the link to the video: https://youtube.com/shorts/muM9jOU0rGQ?feature=sh
 - Board: Raspberry Pi Pico 2 W (MicroPython).
 - Motor driver: TB6612FNG (dual channel A/B) with STBY standby pin.
 - Motors: 1× DC motor (single) or 2× DC motors (dual).
-- Sensor: HC-SR04 ultrasonic.
+- Caster ball wheel: **Official Quality Robotic Universal Wheel/Ball 3PI Caster Smart Accessory/Parts Diy Assembling Kit Wheeled Robot Car Chassis** — [purchase link](https://www.aliexpress.us/item/3256806871322645.html), approximately **$1.31**.
+- Sensor: RCWL-1601 ultrasonic.
 - Power: VM (motors/battery), VCC (logic). Common ground required between Pico, driver, and sensor.
 
 ## Wiring

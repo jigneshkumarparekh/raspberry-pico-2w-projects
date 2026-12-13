@@ -27,6 +27,7 @@ ECHO_PIN = 17
 THRESHOLD_CM = 50
 CRUISE_SPEED = 60
 MIN_ADAPTIVE_SPEED = 35  # Keep the motors above the apparent low-speed stall point
+LEFT_FORWARD_TRIM_PERCENT = 10  # Reduce left motor drive slightly to compensate for mismatch
 REVERSE_MS = 350
 LOOP_DELAY_MS = 60
 RAMP_TIME_MS = 200
@@ -185,14 +186,18 @@ def _smoothstep(t):
     return t * t * (3 - 2 * t)
 
 
-def ramp_both(left_motor, right_motor, target_speed, ramp_time_ms, ease=True):
+def ramp_both(left_motor, right_motor, target_speed, ramp_time_ms, ease=True,
+              left_target_speed=None):
     """
     Ramp both motors in sync to avoid drift. Uses ease-in/ease-out for smoother
     acceleration/deceleration. Both motors step together each interval.
     """
     target_speed = max(0, min(100, target_speed))
-    left_target = int((target_speed / 100) * MAX_DUTY)
-    right_target = left_target
+    if left_target_speed is None:
+        left_target_speed = target_speed
+    left_target_speed = max(0, min(100, left_target_speed))
+    left_target = int((left_target_speed / 100) * MAX_DUTY)
+    right_target = int((target_speed / 100) * MAX_DUTY)
     left_start = left_motor.current_duty
     right_start = right_motor.current_duty
 
@@ -280,9 +285,9 @@ class HCSR04:
 
         duration = utime.ticks_diff(end, start)
         distance = (duration * 0.0343) / 2
-        if distance > 300:
-            self.last_read_reason = "out_of_range_over_300cm"
-            return None if fresh_only else self._fallback_distance()
+        # A completed echo over 300cm is a valid clear-space measurement.
+        # Keep rejecting missing/stuck echoes above, since those are sensor
+        # failures rather than evidence that the path is clear.
         self.last_read_reason = "ok"
 
         # Peeks use only this echo's measurement; do not mix in the general
@@ -350,18 +355,20 @@ def blink_led(times=3, delay=0.5):
 
 def forward(speed=None, ramp=True):
     s = CRUISE_SPEED if speed is None else speed
-    _log("forward", "speed=%s ramp=%s" % (s, ramp))
+    left_speed = max(MIN_ADAPTIVE_SPEED,
+                     int(s * (100 - LEFT_FORWARD_TRIM_PERCENT) / 100))
+    _log("forward", "speed=%s left_speed=%s ramp=%s" % (s, left_speed, ramp))
     both_moving = left.current_duty > 0 or right.current_duty > 0
     if ramp and both_moving:
         left.in1.on()
         left.in2.off()
         right.in1.on()
         right.in2.off()
-        ramp_both(left, right, s, RAMP_TIME_MS)
+        ramp_both(left, right, s, RAMP_TIME_MS, left_target_speed=left_speed)
     else:
         left.forward(0)
         right.forward(0)
-        ramp_both(left, right, s, RESUME_RAMP_MS)
+        ramp_both(left, right, s, RESUME_RAMP_MS, left_target_speed=left_speed)
 
 
 def stop():
