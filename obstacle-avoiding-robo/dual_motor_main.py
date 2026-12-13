@@ -27,7 +27,8 @@ ECHO_PIN = 17
 THRESHOLD_CM = 50
 CRUISE_SPEED = 60
 MIN_ADAPTIVE_SPEED = 35  # Keep the motors above the apparent low-speed stall point
-LEFT_FORWARD_TRIM_PERCENT = 10  # Reduce left motor drive slightly to compensate for mismatch
+LEFT_FORWARD_TRIM_PERCENT = 15  # Reduce left motor drive slightly to compensate for mismatch
+CAPTURE_DEBUG_LOG_TO_FILE = False  # Console logs remain enabled; set True to save them on the Pico
 REVERSE_MS = 350
 LOOP_DELAY_MS = 60
 RAMP_TIME_MS = 200
@@ -78,7 +79,7 @@ def _log(tag, msg=""):
     # Keep a copy on the Pico so a battery-powered run can be inspected
     # afterward without connecting USB while the battery is attached.
     global debug_log_file, debug_log_last_flush
-    if debug_log_file is not None:
+    if CAPTURE_DEBUG_LOG_TO_FILE and debug_log_file is not None:
         try:
             debug_log_file.write(line + "\n")
             if utime.ticks_diff(ts, debug_log_last_flush) >= 1000:
@@ -100,6 +101,9 @@ debug_log_last_flush = 0
 def start_debug_log():
     """Append this run to the log on the Pico filesystem."""
     global debug_log_file, debug_log_last_flush
+    if not CAPTURE_DEBUG_LOG_TO_FILE:
+        debug_log_file = None
+        return
     try:
         debug_log_file = open("robo_debug.log", "a")
         debug_log_last_flush = utime.ticks_ms()
@@ -565,7 +569,8 @@ def decide_turn_side(turn_alternate):
 def simplified_run(total_ms=3000):
     try:
         start_debug_log()
-        _log("simplified_run", "start total_ms=%s; debug log file active" % total_ms)
+        _log("simplified_run", "start total_ms=%s; file logging=%s" % (
+            total_ms, "enabled" if CAPTURE_DEBUG_LOG_TO_FILE else "disabled"))
         blink_led(times=3, delay=0.5)
         start = utime.ticks_ms()
         turn_alternate = False  # alternate turn_left / turn_right per obstacle
