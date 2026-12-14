@@ -123,9 +123,9 @@ class HBridge:
         self.stby.off()
 
 
-class HCSR04:
+class RCWL1601:
     def __init__(self, trigger_pin, echo_pin):
-        _log("HCSR04.__init__", "trig=%s echo=%s" % (trigger_pin, echo_pin))
+        _log("RCWL1601.__init__", "trig=%s echo=%s" % (trigger_pin, echo_pin))
         self.trigger = Pin(trigger_pin, Pin.OUT)
         self.echo = Pin(echo_pin, Pin.IN)
         self.trigger.value(0)
@@ -165,7 +165,7 @@ class HCSR04:
 hbridge = HBridge(STBY_PIN)
 left = Motor(LEFT_PWM, LEFT_IN1, LEFT_IN2)
 # right = Motor(RIGHT_PWM, RIGHT_IN1, RIGHT_IN2)
-sensor = HCSR04(TRIG_PIN, ECHO_PIN)
+sensor = RCWL1601(TRIG_PIN, ECHO_PIN)
 led = Pin("LED", Pin.OUT)
 
 

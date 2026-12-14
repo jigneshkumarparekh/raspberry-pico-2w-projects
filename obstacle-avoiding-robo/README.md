@@ -1,6 +1,6 @@
 # Obstacle-Avoiding Robo Car (Pico 2 W + TB6612FNG)
 
-An obstacle-avoiding robo car using Raspberry Pi Pico 2 W, TB6612FNG dual H-Bridge, and an HC-SR04 ultrasonic sensor. Two ready-to-flash variants are included:
+An obstacle-avoiding robo car using Raspberry Pi Pico 2 W, TB6612FNG dual H-Bridge, and an RCWL-1601 ultrasonic sensor. Two ready-to-flash variants are included:
 
 - Single motor: Reverse-until-safe behavior using the left motor only. See [single_motor_main.py](single_motor_main.py).
 - Dual motor: Reverse, then turn-in-place with simple validation before resuming. See [dual_motor_main.py](dual_motor_main.py).
@@ -11,7 +11,7 @@ Here is the link to the video: https://youtube.com/shorts/muM9jOU0rGQ?feature=sh
 
 ## Features
 
-- Obstacle detection: HC-SR04 distance measurement with adaptive slowdown near obstacles.
+- Obstacle detection: RCWL-1601 distance measurement using its HC-SR04-compatible trigger/echo interface, with adaptive slowdown near obstacles.
 - Smooth PWM control: 0–100% speed mapped to PWM at 10 kHz; ramped speed changes.
 - Two variants: Single-motor reverse-only and dual-motor reverse+turn with retries.
 - Safe defaults: Reverse safety timeout; driver disabled on stop.
@@ -22,7 +22,7 @@ Here is the link to the video: https://youtube.com/shorts/muM9jOU0rGQ?feature=sh
 - Motor driver: TB6612FNG (dual channel A/B) with STBY standby pin.
 - Motors: 1× DC motor (single) or 2× DC motors (dual).
 - Caster ball wheel: **Official Quality Robotic Universal Wheel/Ball 3PI Caster Smart Accessory/Parts Diy Assembling Kit Wheeled Robot Car Chassis** — [purchase link](https://www.aliexpress.us/item/3256806871322645.html), approximately **$1.31**.
-- Sensor: RCWL-1601 ultrasonic.
+- Sensor: RCWL-1601 ultrasonic (Adafruit product 4007; HC-SR04-compatible trigger/echo interface).
 - Power: VM (motors/battery), VCC (logic). Common ground required between Pico, driver, and sensor.
 
 ## Wiring
@@ -34,7 +34,7 @@ Here is the link to the video: https://youtube.com/shorts/muM9jOU0rGQ?feature=sh
 - Notes
   - Tie grounds: Pico GND, TB6612FNG GND, sensor GND, and battery negative.
   - TB6612FNG STBY must be driven high to enable outputs.
-  - If HC-SR04 runs at 5 V, ensure the Echo signal to the Pico is 3.3 V safe (divider/level shifter).
+  - Power the RCWL-1601 from the Pico's regulated 3.3 V output; at this supply voltage its trigger/echo logic is 3.3 V safe.
   - Motor polarity may need swapping to match “forward” with the code.
 
 ## Pin Map (GPIO)
@@ -99,7 +99,7 @@ Here is the link to the video: https://youtube.com/shorts/muM9jOU0rGQ?feature=sh
 - Wrong direction:
   - Swap motor leads or swap IN1/IN2 wiring on the corresponding channel.
 - Sensor reads 0 or times out:
-  - Verify TRIG and ECHO wiring and sensor power; make Echo 3.3 V safe when powering HC-SR04 from 5 V; avoid very close ranges (<2–3 cm).
+  - Verify TRIG and ECHO wiring and 3.3 V sensor power; avoid very close ranges (<2–3 cm).
 - Random resets:
   - Power brownouts under stall; use a capable battery, add bulk and ceramic decoupling near the TB6612FNG.
 

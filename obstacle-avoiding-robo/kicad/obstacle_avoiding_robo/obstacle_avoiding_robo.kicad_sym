@@ -96,7 +96,7 @@
     (property "Datasheet" "" (at 0 0 0)
       (effects (font (size 1.27 1.27)) (hide yes))
     )
-    (property "Description" "3.3 V safe HC-SR04-compatible ultrasonic module" (at 0 0 0)
+    (property "Description" "RCWL-1601 3.3 V ultrasonic module with HC-SR04-compatible trigger/echo interface" (at 0 0 0)
       (effects (font (size 1.27 1.27)) (hide yes))
     )
     (symbol "Ultrasonic_3V3_0_1"
